@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mani LifeStore</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=Raleway:wght@400;500;700&display=swap');
+
+        :root {
+            --primary-color: #2E7D32; --primary-hover: #1B5E20; --background-color: #FDFCF9;
+            --surface-color: #FFFFFF; --placeholder-bg: #f4f6f3; --text-color: #333333;
+            --subtle-text-color: #6c757d; --border-color: #E0E0E0; --shadow-color: rgba(0, 0, 0, 0.06);
+            --success-color: #2E7D32; --error-color: #C62828;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Lora', serif; background-color: var(--background-color); color: var(--text-color); line-height: 1.7; }
+
+        /* --- Header & Navigation --- */
+        header { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 5%; background: var(--surface-color); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 1000; }
+        .header-left, .header-right { display: flex; align-items: center; gap: 1.5rem; }
+        .logo { font-family: 'Raleway', sans-serif; font-size: 2.2rem; font-weight: 700; color: var(--primary-color); cursor: pointer; }
+        .nav-link { font-family: 'Raleway', sans-serif; text-decoration: none; color: var(--subtle-text-color); font-weight: 500; transition: color 0.2s; cursor: pointer; }
+        .nav-link:hover { color: var(--primary-color); }
+
+        /* --- Buttons --- */
+        .btn-primary, .btn-secondary { border: 2px solid transparent; padding: 0.7rem 1.5rem; border-radius: 4px; cursor: pointer; font-weight: 700; font-family: 'Raleway', sans-serif; font-size: 0.9rem; text-align: center; transition: all 0.2s ease-in-out; }
+        .btn-primary { background-color: var(--primary-color); border-color: var(--primary-color); color: white; }
+        .btn-primary:hover { background-color: var(--primary-hover); border-color: var(--primary-hover); }
+        .btn-secondary { background-color: transparent; color: var(--primary-color); border-color: var(--primary-color); }
+        .btn-secondary:hover { background-color: var(--primary-color); color: white; }
+        
+        /* --- Main Content & Grids --- */
+        .container { display: flex; padding: 2.5rem 5%; gap: 2rem; align-items: flex-start; }
+        main { flex: 3; }
+        .page-title { font-size: 2.5rem; margin-bottom: 2rem; text-align: center; font-weight: 700; }
+        #category-selector, #product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+        
+        /* --- UPDATED CATEGORY CARD STYLE --- */
+        .category-card {
+            background: var(--surface-color);
+            border-radius: 15px; /* More rounded */
+            border: 1px solid var(--border-color);
+            box-shadow: 0 5px 25px var(--shadow-color); /* More prominent shadow */
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            padding: 2rem; /* Generous, balanced padding */
+        }
+        .category-card:hover {
+            transform: translateY(-10px); /* Bigger lift effect */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+        }
+        .category-card h3 {
+            font-size: 1.6rem;
+            font-family: 'Raleway', sans-serif;
+            color: var(--primary-color); /* Use primary color for more pop */
+        }
+        
+        .product-card { background: var(--surface-color); border-radius: 8px; border: 1px solid var(--border-color); box-shadow: 0 4px 15px var(--shadow-color); cursor: pointer; transition: transform 0.3s ease, box-shadow 0.3s ease; overflow: hidden; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1); }
+        .product-card { display: flex; flex-direction: column; }
+        .product-image-placeholder { height: 260px; background-color: var(--placeholder-bg); display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+        .product-image-placeholder h3 { font-family: 'Raleway', sans-serif; font-size: 1.8rem; text-align: center; color: var(--primary-color); line-height: 1.3; }
+        .product-info { padding: 1.25rem; text-align: center; border-top: 1px solid var(--border-color); }
+        .product-info p.price { font-weight: 700; font-size: 1.3rem; color: var(--text-color); }
+
+        /* --- Cart Section --- */
+        #cart-section { flex: 1; min-width: 320px; background-color: var(--surface-color); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--border-color); position: sticky; top: 120px; }
+        #cart-section h2 { text-align: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; font-family: 'Raleway', sans-serif; }
+        
+        /* --- Redesigned Modal Styles --- */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); display: none; justify-content: center; align-items: center; z-index: 2000; }
+        .modal-overlay.active { display: flex; }
+        .modal-content { background: var(--surface-color); padding: 2.5rem; border-radius: 8px; width: 90%; max-width: 500px; position: relative; max-height: 90vh; overflow-y: auto; text-align: center;}
+        .modal-content h2 { font-family: 'Raleway', sans-serif; margin-bottom: 2rem; }
+        .modal-close { position: absolute; top: 15px; right: 20px; font-size: 2rem; color: #aaa; cursor: pointer; }
+        .form-group { margin-bottom: 1.5rem; text-align: left; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-family: 'Raleway', sans-serif; font-weight: 500; }
+        .form-group input, .form-group textarea { font-family: 'Lora', serif; font-size: 1rem; width: 100%; padding: 0.8rem; border-radius: 4px; border: 1px solid var(--border-color); transition: all 0.2s ease; }
+        .form-group input:focus, .form-group textarea:focus { border-color: var(--primary-color); outline: none; box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.2); }
+        #card-details { border-top: 1px solid var(--border-color); margin-top: 1rem; padding-top: 1rem; display: none; }
+        
+        /* --- Feedback Star Rating UI --- */
+        .rating-group { display: flex; justify-content: center; gap: 0.5rem; flex-direction: row-reverse; margin-bottom: 1.5rem;}
+        .rating-group input { display: none; }
+        .rating-group label { font-size: 2.5rem; color: var(--border-color); cursor: pointer; transition: color 0.2s; }
+        .rating-group input:checked ~ label, .rating-group label:hover, .rating-group label:hover ~ label { color: #ffc107; }
+
+        /* --- Toast Notification --- */
+        #toast { position: fixed; bottom: -100px; left: 50%; transform: translateX(-50%); padding: 1rem 2rem; border-radius: 4px; color: white; font-weight: 600; font-family: 'Raleway', sans-serif; z-index: 3000; transition: all 0.5s ease-out; opacity: 0; }
+        #toast.show { bottom: 30px; opacity: 1; }
+
+        @media (max-width: 992px) { .container { flex-direction: column; } #cart-section { position: static; width: 100%; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <div id="back-to-home-btn" style="background:none; border:none; font-size: 2rem; color: var(--subtle-text-color); cursor:pointer; display:none;">&larr;</div>
+            <div class="logo">Mani LifeStore</div>
+        </div>
+        <div id="nav-actions" class="header-right"></div>
+    </header>
+    <div class="container">
+        <main id="main-content"></main>
+        <aside id="cart-section"></aside>
+    </div>
+
+    <div id="checkout-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close">&times;</span>
+            <h2>Shipping Details</h2>
+            <form id="checkout-form">
+                <div class="form-group"><label>Full Name</label><input type="text" required></div>
+                <div class="form-group"><label>Address</label><input type="text" required></div>
+                <div class="form-group"><label>Pincode</label><input type="text" pattern="[0-9]{6}" placeholder="6-digit pincode" required></div>
+                <div class="form-group"><label>Mobile Number</label><input type="tel" pattern="[0-9]{10}" placeholder="10-digit mobile number" required></div>
+                <h3 style="text-align:left; font-family:'Raleway', sans-serif; margin-bottom:1rem;">Payment Method</h3>
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: 0.5rem;"><input type="radio" name="payment" value="cod" checked> Cash on Delivery</label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem;"><input type="radio" name="payment" value="card"> Card Payment</label>
+                </div>
+                <div id="card-details">
+                    <div class="form-group"><label>Card Number</label><input type="text" placeholder="1234 5678 9101 1121"></div>
+                    <div style="display: flex; gap: 1rem;">
+                        <div class="form-group" style="flex: 1;"><label>Expiry</label><input type="text" placeholder="MM/YY"></div>
+                        <div class="form-group" style="flex: 1;"><label>CVV</label><input type="text" placeholder="123"></div>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%;">Place Order</button>
+            </form>
+        </div>
+    </div>
+    <div id="signin-modal" class="modal-overlay"><div class="modal-content"><span class="modal-close">&times;</span><h2>Welcome Back</h2><form id="signin-form"><div class="form-group"><label>Username</label><input type="text" required></div><div class="form-group"><label>Password</label><input type="password" required></div><button type="submit" class="btn-primary" style="width: 100%;">Sign In</button></form></div></div>
+    <div id="signup-modal" class="modal-overlay"><div class="modal-content"><span class="modal-close">&times;</span><h2>Create Account</h2><form id="signup-form"><div class="form-group"><label>Username</label><input type="text" required></div><div class="form-group"><label>Password</label><input type="password" required></div><button type="submit" class="btn-primary" style="width: 100%;">Sign Up</button></form></div></div>
+    <div id="product-modal" class="modal-overlay"><div class="modal-content" id="product-detail-content"></div></div>
+    <div id="orders-modal" class="modal-overlay"><div class="modal-content"><span class="modal-close">&times;</span><h2>My Orders</h2><div id="orders-list" style="text-align:left;"></div></div></div>
+    <div id="customer-care-modal" class="modal-overlay"><div class="modal-content"><span class="modal-close">&times;</span><h2>Customer Care</h2><p>For any support or inquiries, please email us at:</p><p style="font-weight:bold; margin-top:1rem;">care@manilifestore.example</p></div></div>
+    <div id="order-confirmation-modal" class="modal-overlay"><div class="modal-content"><span class="modal-close">&times;</span><h2>Order Placed!</h2><p>Thank you for your purchase. Your Order ID is <strong id="conf-order-id"></strong>.</p><button id="close-conf-modal" class="btn-primary" style="margin-top:1.5rem;">OK</button></div></div>
+    <div id="feedback-modal" class="modal-overlay"><div class="modal-content"><span class="modal-close">&times;</span><h2>Share Your Feedback</h2><form id="feedback-form"><div class="rating-group"><input type="radio" id="star5" name="rating" value="5"><label for="star5">&#9733;</label><input type="radio" id="star4" name="rating" value="4"><label for="star4">&#9733;</label><input type="radio" id="star3" name="rating" value="3"><label for="star3">&#9733;</label><input type="radio" id="star2" name="rating" value="2"><label for="star2">&#9733;</label><input type="radio" id="star1" name="rating" value="1"><label for="star1">&#9733;</label></div><div class="form-group"><label>Comments</label><textarea rows="3" style="width:100%; border-radius:4px; border:1px solid var(--border-color); padding: 0.5rem;"></textarea></div><button type="submit" class="btn-primary" style="width: 100%;">Submit</button></form></div></div>
+    
+    <div id="toast"></div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        
+        const products = [ { id: 101, name: 'Scented Soy Candle', price: 1200.00, category: 'Home Decor' }, { id: 102, name: 'Minimalist Ceramic Vase', price: 2500.00, category: 'Home Decor' }, { id: 201, name: 'Handmade Organic Soap', price: 650.00, category: 'Personal Care' }, { id: 202, name: 'Essential Oil Diffuser', price: 3200.00, category: 'Personal Care' }, { id: 301, name: 'Recycled Paper Notebook', price: 800.00, category: 'Stationery' }, { id: 302, name: 'Classic Fountain Pen', price: 2800.00, category: 'Stationery' }, { id: 401, name: 'Stoneware Coffee Mug', price: 950.00, category: 'Kitchenware' }, { id: 402, name: 'Wooden Utensil Set', price: 1500.00, category: 'Kitchenware' }, { id: 501, name: 'Abstract Wall Art', price: 4500.00, category: 'Art & Prints' }, { id: 502, name: 'Botanical Print Set', price: 3800.00, category: 'Art & Prints' }, { id: 601, name: 'Eco-Friendly Yoga Mat', price: 2900.00, category: 'Wellness' }, { id: 602, name: 'Herbal Tea Blend', price: 550.00, category: 'Wellness' }, ];
+        const categories = [...new Set(products.map(p => p.category))];
+        let users = []; let currentUser = null; let cart = []; let orders = [];
+
+        const mainContent = document.getElementById('main-content');
+        const cartSection = document.getElementById('cart-section');
+        const navActions = document.getElementById('nav-actions');
+        const toast = document.getElementById('toast');
+        const logo = document.querySelector('.logo');
+        const backBtn = document.getElementById('back-to-home-btn');
+        const modals = { signin: document.getElementById('signin-modal'), signup: document.getElementById('signup-modal'), product: document.getElementById('product-modal'), orders: document.getElementById('orders-modal'), checkout: document.getElementById('checkout-modal'), feedback: document.getElementById('feedback-modal'), customerCare: document.getElementById('customer-care-modal'), orderConfirmation: document.getElementById('order-confirmation-modal') };
+
+        const showToast = (message, type = 'success') => { toast.textContent = message; toast.style.backgroundColor = type === 'success' ? 'var(--success-color)' : 'var(--error-color)'; toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 3000); };
+        const openModal = (modal) => modal.classList.add('active');
+        const closeModal = (modal) => modal.classList.remove('active');
+
+        const renderHomepage = () => { backBtn.style.display = 'none'; mainContent.innerHTML = `<h1 class="page-title">Shop Our Collections</h1><div id="category-selector">${categories.map(cat => `<div class="category-card" data-category="${cat}"><h3>${cat}</h3></div>`).join('')}</div>`; };
+        const renderProducts = (category) => { backBtn.style.display = 'block'; mainContent.innerHTML = `<h1 class="page-title">${category}</h1><div id="product-grid">${products.filter(p => p.category === category).map(product => `<div class="product-card" data-id="${product.id}"><div class="product-image-placeholder"><h3>${product.name}</h3></div><div class="product-info"><p class="price">₹${product.price.toLocaleString('en-IN')}</p></div></div>`).join('')}</div>`; };
+        const updateCart = () => { if (!currentUser) { cartSection.style.display = 'none'; return; } cartSection.style.display = 'block'; const isEmpty = cart.length === 0; const total = cart.reduce((sum, item) => sum + item.price, 0); cartSection.innerHTML = `<h2>Your Cart</h2><ul id="cart-items" style="list-style:none;">${isEmpty ? '' : cart.map((item, index) => `<li style="display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0;"><span>${item.name}</span><span style="white-space:nowrap;">₹${item.price.toLocaleString('en-IN')} <button onclick="removeFromCart(${index})" style="background:none;border:none;color:var(--error-color);cursor:pointer;font-size:1.2rem;">&times;</button></span></li>`).join('')}</ul><p id="cart-empty-msg" style="display: ${isEmpty ? 'block' : 'none'};">Your cart is empty.</p><div style="display: ${isEmpty ? 'none' : 'block'};"><div id="cart-total" style="display:flex; justify-content:space-between;"><span>Total:</span><span>₹${total.toLocaleString('en-IN')}</span></div><button id="checkout-btn" class="btn-primary" style="width:100%; margin-top:1rem;">Checkout</button></div>`; if (!isEmpty) { document.getElementById('checkout-btn').addEventListener('click', () => openModal(modals.checkout)); } };
+        
+        const updateNav = () => { let careLink = `<a class="nav-link" id="customer-care-link">Customer Care</a>`; if (currentUser) { navActions.innerHTML = `<div style="font-family: 'Raleway', sans-serif;">Hi, <strong>${currentUser}</strong></div> <a class="nav-link" id="my-orders-link">My Orders</a> ${careLink} <button id="logout-btn" class="btn-secondary">Logout</button>`; document.getElementById('my-orders-link').addEventListener('click', () => { renderOrders(); openModal(modals.orders); }); document.getElementById('logout-btn').addEventListener('click', () => { currentUser = null; cart = []; updateNav(); updateCart(); renderHomepage(); showToast('You have been logged out.'); }); } else { navActions.innerHTML = `${careLink} <button id="signin-btn" class="btn-secondary">Sign In</button><button id="signup-btn" class="btn-primary">Sign Up</button>`; document.getElementById('signin-btn').addEventListener('click', () => openModal(modals.signin)); document.getElementById('signup-btn').addEventListener('click', () => openModal(modals.signup)); } document.getElementById('customer-care-link').addEventListener('click', () => openModal(modals.customerCare)); };
+        
+        const renderOrders = () => { const userOrders = orders.filter(order => order.user === currentUser).reverse(); document.getElementById('orders-list').innerHTML = userOrders.length === 0 ? '<p>You have no past orders.</p>' : userOrders.map(order => `<div style="border: 1px solid #ccc; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;"><p><strong>Order ID:</strong> ${order.id}</p><p><strong>Total:</strong> ₹${order.total.toLocaleString('en-IN')}</p></div>`).join(''); };
+        const handleCheckout = (e) => { e.preventDefault(); const newOrder = { id: 'ML' + Date.now(), items: [...cart], total: cart.reduce((s, i) => s + i.price, 0), user: currentUser }; orders.push(newOrder); cart = []; closeModal(modals.checkout); e.target.reset(); updateCart(); document.getElementById('card-details').style.display = 'none'; document.getElementById('conf-order-id').textContent = newOrder.id; openModal(modals.orderConfirmation); };
+        window.removeFromCart = (index) => { const removed = cart.splice(index, 1); updateCart(); showToast(`${removed[0].name} removed from cart.`, 'error'); };
+        
+        logo.addEventListener('click', renderHomepage);
+        backBtn.addEventListener('click', renderHomepage);
+        document.getElementById('signup-form').addEventListener('submit', (e) => { e.preventDefault(); const username = e.target.elements[0].value; if (users.find(u => u.username === username)) { showToast('Username already exists.', 'error'); } else { users.push({ username, password: e.target.elements[1].value }); showToast('Account created successfully!'); closeModal(modals.signup); e.target.reset(); } });
+        document.getElementById('signin-form').addEventListener('submit', (e) => { e.preventDefault(); const username = e.target.elements[0].value; const password = e.target.elements[1].value; const user = users.find(u => u.username === username && u.password === password); if (user) { currentUser = user.username; updateNav(); updateCart(); closeModal(modals.signin); e.target.reset(); showToast(`Welcome, ${currentUser}!`); } else { showToast('Invalid details.', 'error'); } });
+        document.getElementById('checkout-form').addEventListener('submit', handleCheckout);
+        
+        document.getElementById('feedback-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const rating = e.target.elements.rating.value;
+            if (!rating) {
+                showToast('Please select at least one star.', 'error');
+                return;
+            }
+            closeModal(modals.feedback);
+            e.target.reset();
+            showToast('Thank you for your feedback!');
+        });
+
+        document.getElementById('close-conf-modal').addEventListener('click', () => { closeModal(modals.orderConfirmation); setTimeout(() => openModal(modals.feedback), 500); });
+        
+        document.addEventListener('click', (e) => { if (e.target.matches('.modal-close')) closeModal(e.target.closest('.modal-overlay')); const card = e.target.closest('.product-card, .category-card'); if (card) { if (card.classList.contains('category-card')) renderProducts(card.dataset.category); else { const product = products.find(p => p.id == card.dataset.id); const contentEl = document.getElementById('product-detail-content'); contentEl.innerHTML = `<span class="modal-close">&times;</span><div class="product-image-placeholder"><h3>${product.name}</h3></div><div class="product-info"><p class="price">₹${product.price.toLocaleString('en-IN')}</p></div><button class="btn-primary add-to-cart-btn" data-id="${product.id}" style="width:100%; margin-top: 1rem;">Add to Cart</button>`; openModal(modals.product); contentEl.querySelector('.add-to-cart-btn').addEventListener('click', (ev) => { if (!currentUser) { showToast('Please sign in to add items.', 'error'); closeModal(modals.product); openModal(modals.signin); return; } const p = products.find(pr => pr.id == ev.target.dataset.id); if (p) { cart.push(p); updateCart(); closeModal(modals.product); showToast(`${p.name} added to cart.`); } }); } } });
+        document.querySelectorAll('input[name="payment"]').forEach(radio => { radio.addEventListener('change', (e) => { const cardDetails = document.getElementById('card-details'); const cardInputs = cardDetails.querySelectorAll('input'); if (e.target.value === 'card') { cardDetails.style.display = 'block'; cardInputs.forEach(input => input.required = true); } else { cardDetails.style.display = 'none'; cardInputs.forEach(input => input.required = false); } }); });
+
+        updateNav();
+        renderHomepage();
+        updateCart();
+    });
+    </script>
+</body>
+</html>
